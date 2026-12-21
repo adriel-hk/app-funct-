@@ -1,0 +1,28 @@
+/* MMDJ FUNCT - catalogue des outils : [id, groupe, titre, champs[nom, libellé, défaut], calcul -> lignes] */
+(function (g) {
+const M=g.M, D=M.adv, G=M.geo;
+const val=s=>{ const v=M.eval(M.parse(s,[]),{}); if (!isFinite(v)) throw new Error('Valeur invalide : '+s); return v; };
+const list=s=>String(s).split(/[;\s]+/).filter(Boolean).map(val);
+const pt=(s,n)=>{ const v=list(s); if (v.length!==(n||2)) throw new Error('Point attendu : '+(n||2)+' coordonnées'); return v; };
+const f=v=>M.fmt(v,8), P=a=>'('+a.map(f).join(' ; ')+')', T=x=>'$'+x+'$';
+const xy=s=>M.parse(s,['x','y']);
+M.tools=[
+['taylor','Analyse','Développement de Taylor',[['f','f(x)','sin(x)'],['a','Point','0'],['n','Ordre (0 à 8)','5']],v=>{ const r=D.taylor(M.parse(v.f,['x']),val(v.a),val(v.n)); return [T('f(x)\\approx '+r.tex), 'Partie polynomiale ; le reste est négligeable devant (x − a)ⁿ près de a.']; }],
+['comp','Analyse','Fonctions composées',[['f','f(x)','x^2+1'],['g','g(x)','sqrt(x)']],v=>{ const a=M.parse(v.f,['x']), b=M.parse(v.g,['x']); return [T('(f\\circ g)(x)='+M.tex(D.compose(a,b))), T('(g\\circ f)(x)='+M.tex(D.compose(b,a))), 'Le domaine exige x dans le domaine de la fonction intérieure, et son image dans celui de l’extérieure.']; }],
+['inv','Analyse','Fonction réciproque',[['f','f(x)','(2x+1)/(x-3)'],['a','Intervalle de','0'],['b','à','2']],v=>{ const r=D.inverse(M.parse(v.f,['x']),val(v.a),val(v.b)); return r.exact?[T('f^{-1}(x)='+r.exact)]:['f est monotone sur les points testés. Table numérique de la réciproque :',...r.table.map(([y,x])=>'f⁻¹('+f(y)+') ≈ '+f(x))]; }],
+['multi','Analyse','Plusieurs variables f(x, y)',[['f','f(x,y)','x^2 + y^2 - 2x'],['x','x₀','1'],['y','y₀','1']],v=>{ const r=D.partials(xy(v.f),val(v.x),val(v.y));
+  return [T('\\partial_xf='+M.tex(r.fx)),T('\\partial_yf='+M.tex(r.fy)),T('\\partial_{xx}f='+M.tex(r.fxx)),T('\\partial_{xy}f='+M.tex(r.fxy)),T('\\partial_{yy}f='+M.tex(r.fyy)),'f(x₀,y₀) = '+f(r.at.f),'Gradient : '+P([r.at.gx,r.at.gy]),
+    ...(r.crit.length?r.crit.map(c=>'Point critique '+P([c.x,c.y])+' : '+c.type+', f = '+f(c.f)):['Aucun point critique trouvé.']),'Points critiques cherchés numériquement près de l’origine : la liste peut être incomplète.']; }],
+['rk','Équations différentielles','y′ = F(x, y), solution numérique',[['F','F(x,y)','y'],['x0','x₀','0'],['y0','y(x₀)','1'],['x1','x final','1']],v=>{ const r=D.rk4(xy(v.F),val(v.x0),val(v.y0),val(v.x1)); return ['y('+v.x1+') ≈ '+f(r.y),'Runge-Kutta d’ordre 4 (approximation).',...r.table.map(([x,y])=>'x = '+f(x)+'  →  y ≈ '+f(y))]; }],
+['ode2','Équations différentielles','a y″ + b y′ + c y = 0',[['a','a','1'],['b','b','-3'],['c','c','2']],v=>{ const a=val(v.a), b=val(v.b), c=val(v.c), r=D.ode2(a,b,c); return ['Équation caractéristique, discriminant : '+f(r.D),T(r.tex),'C₁ et C₂ sont des constantes réelles.']; }],
+['lap','Transformées','Transformée de Laplace',[['f','f(t)','t^2 + 3*sin(2t)']],v=>{ const r=D.laplace(v.f); return [T('F(s)='+r.tex), 'Valable pour '+T(r.valid)+'. Contrôlée numériquement en s = '+f(r.at)+'.']; }],
+['fou','Transformées','Série de Fourier sur ]−π ; π[',[['f','f(x)','x'],['n','Harmoniques (1 à 15)','5']],v=>{ const r=D.fourier(M.parse(v.f,['x']),val(v.n)); return ['a₀ ≈ '+f(r.a0)+' (terme constant a₀/2)',...r.a.map((a,i)=>'n = '+(i+1)+' : aₙ ≈ '+M.fmt(a,6)+' , bₙ ≈ '+M.fmt(r.b[i],6)),'Coefficients calculés numériquement.']; }],
+['seq','Suites','Suites et sommes',[['u','uₙ (en n) ou récurrence (en u)','0.5*u + 1'],['u0','u₀ (si récurrence)','0'],['n','Nombre de termes','10']],v=>{ const r=D.sequence(v.u,val(v.u0||'0'),val(v.n)); return [r.rec?'Suite récurrente uₙ₊₁ = '+v.u:'uₙ = '+v.u,'Termes : '+r.terms.map(f).join(' ; '),'Somme des termes : '+f(r.sum),r.arith!==null?'Les termes calculés forment une suite arithmétique de raison '+f(r.arith):r.geo!==null?'Les termes calculés forment une suite géométrique de raison '+f(r.geo):'Ni arithmétique ni géométrique sur ces termes.']; }],
+['vec','Géométrie','Vecteurs',[['u','u','1 2 3'],['v','v','4 5 6']],v=>{ const r=G.vectors(list(v.u),list(v.v)); return ['u + v = '+P(r.sum),'u · v = '+f(r.dot),Array.isArray(r.cross)?'u ∧ v = '+P(r.cross):'det(u, v) = '+f(r.cross),'‖u‖ = '+f(r.nu)+' , ‖v‖ = '+f(r.nv),isFinite(r.angle)?'Angle : '+f(r.angle)+'°':'Angle non défini (vecteur nul)']; }],
+['line','Géométrie','Droite et distance',[['A','A (x y)','1 3'],['B','B (x y)','3 7']],v=>{ const r=G.line(pt(v.A),pt(v.B)); return ['Distance AB = '+f(r.d),'Milieu : '+P(r.mid),r.vertical?'Droite : x = '+f(r.x):'Droite : y = '+f(r.m)+'x + ('+f(r.p)+')']; }],
+['tri','Géométrie','Triangle',[['A','A (x y)','0 0'],['B','B (x y)','4 0'],['C','C (x y)','0 3']],v=>{ const r=G.triangle(pt(v.A),pt(v.B),pt(v.C)); return ['Côtés : BC = '+f(r.a)+' , AC = '+f(r.b)+' , AB = '+f(r.c),'Périmètre : '+f(r.per),'Aire : '+f(r.area),'Angles : A = '+f(r.A)+'°, B = '+f(r.B)+'°, C = '+f(r.C)+'°','Centre de gravité : '+P(r.G)]; }],
+['circ','Géométrie','Cercle et sphère',[['r','Rayon','2']],v=>{ const r=val(v.r); if (r<0) throw new Error('Rayon positif.'); return ['Périmètre : '+f(2*Math.PI*r),'Aire du disque : '+f(Math.PI*r*r),'Volume de la sphère : '+f(4/3*Math.PI*r**3),'Aire de la sphère : '+f(4*Math.PI*r*r)]; }],
+['unit','Pratique','Conversion d’unités ('+Object.values(G.UNITS).map(o=>Object.keys(o).join(', ')).join(' | ')+')',[['v','Valeur','100'],['a','De','km/h'],['b','Vers','m/s']],v=>[v.v+' '+v.a+' = '+f(G.convert(val(v.v),v.a.trim(),v.b.trim()))+' '+v.b]],
+['norm','Pratique','Loi normale',[['m','Moyenne','0'],['s','Écart type','1'],['x','x','1.96']],v=>{ const r=D.normal(val(v.m),val(v.s),val(v.x)); return ['z = '+f(r.z),'P(X ≤ x) ≈ '+M.fmt(r.p,6),'P(X > x) ≈ '+M.fmt(1-r.p,6)]; }]
+];
+})(typeof window!=='undefined'?window:globalThis);

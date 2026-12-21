@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MMDJ FUNCT</title>
+<meta name="description" content="Comprendre, calculer, représenter et maîtriser les mathématiques.">
+<meta name="theme-color" content="#101B35">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/katex.min.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><img src="logo/logo-dark.svg" alt="MMDJ FUNCT" height="36"></header>
+<main>
+<section id="home">
+  <p id="hello" class="slogan"></p><p class="slogan">Comprendre, calculer, représenter et maîtriser les mathématiques.</p>
+  <div class="tiles">
+    <button data-go="study"><b>ƒ</b>Étudier</button><button data-go="graph"><b>∿</b>Grapheur</button>
+    <button data-go="calc"><b>±</b>Calculatrice</button><button data-go="algebra"><b>[ ]</b>Algèbre</button>
+    <button data-go="stats"><b>σ</b>Statistiques</button><button data-go="train"><b>✓</b>Exercices</button>
+    <button data-go="tools"><b>∑</b>Outils</button><button data-go="courses"><b>📖</b>Cours</button><button data-go="exam"><b>⏱</b>Examen blanc</button><button data-go="ai"><b>✦</b>MMDJ AI</button><button data-go="settings"><b>⚙</b>Paramètres</button>
+  </div>
+  <div class="card"><h2>Favoris</h2><ul id="favs"></ul></div>
+  <div class="card"><h2>Dossiers</h2><input id="dName" placeholder="Nom du dossier"><div class="row"><button id="dAdd">Ajouter la fonction en cours</button><label class="btn">Importer un .txt<input type="file" id="dImp" accept=".txt,.csv" hidden></label></div><div id="dList"></div></div>
+  <div class="card"><h2>Récents</h2><input id="search" type="search" placeholder="Rechercher dans l’historique"><ul id="hist"></ul></div>
+</section>
+
+<section id="study" hidden>
+  <div class="card noprint"><h2>Étude de fonction</h2>
+    <form id="fStudy"><input id="expr" value="x^2 - 3x + 2" aria-label="f(x)" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="primary">Analyser</button></form>
+    <div class="keys" data-for="expr"></div>
+    <div id="preview"></div>
+    <div class="row"><button id="bFav">☆ Favori</button><button id="bGraph">Tracer</button><button id="bPrint">PDF / Imprimer</button><button id="bShare">Partager</button></div>
+  </div>
+  <div id="result"></div>
+  <div class="card noprint" id="extra"><h2>Tangente et intégrale</h2>
+    <form id="fTan"><label>x₀ <input id="x0" value="1" inputmode="text"></label><button>Tangente et normale</button></form><div id="tanOut"></div>
+    <form id="fInt"><label>de <input id="ia" value="0"></label><label>à <input id="ib" value="1"></label><button>Intégrer</button></form><div id="intOut"></div>
+  </div>
+</section>
+
+<section id="graph" hidden>
+  <div class="card"><h2>Grapheur</h2>
+    <textarea id="gExpr" rows="3" aria-label="Une fonction par ligne" autocapitalize="off" spellcheck="false">x^2 - 3x + 2
+a*x + 1</textarea>
+    <p class="hint">Une courbe par ligne (5 au plus). « a » pilote le curseur.</p>
+    <select id="gEx" aria-label="Exemples"><option value="">Ajouter un exemple…</option><option>param 3cos(t) ; 2sin(t) ; 0 ; 2pi</option><option>polaire 2(1+cos(t))</option><option>implicite x^2 + y^2 = 9</option><option>morceaux x&lt;0: -x | x&gt;=0: x^2</option></select>
+    <div class="row"><button id="gDraw" class="primary">Tracer</button><label><input type="checkbox" id="gD"> Dérivées</label></div>
+    <label class="slider">a = <output id="aOut">1</output><input type="range" id="aSl" min="-10" max="10" step="0.1" value="1"></label>
+  </div>
+  <canvas id="cv"></canvas><p id="trace" class="hint">Touchez la courbe. Deux doigts pour zoomer.</p>
+  <div class="row"><button id="zi">＋</button><button id="zo">－</button><button id="zr">Recentrer</button><button id="gPts">Racines et intersections</button><button id="gPng">PNG</button><button id="gSvg">SVG</button></div>
+  <ul id="pts"></ul>
+</section>
+
+<section id="calc" hidden>
+  <div class="card"><h2>Calculatrice scientifique</h2>
+    <div class="row"><label><input type="checkbox" id="cDeg"> Degrés</label><label><input type="checkbox" id="cCx"> Complexes (i)</label></div>
+    <input id="cIn" aria-label="Calcul" autocapitalize="off" spellcheck="false"><pre id="cOut">0</pre>
+    <div id="pad"></div><ul id="cHist"></ul>
+  </div>
+</section>
+
+<section id="algebra" hidden>
+  <div class="card"><h2>Polynômes et fractions</h2>
+    <form id="fAlg"><input id="aIn" value="(x^2-4)/(x-2)" autocapitalize="off" spellcheck="false"><button class="primary">Développer, factoriser, résoudre</button></form><div id="aOut2"></div></div>
+  <div class="card"><h2>Matrices et systèmes</h2>
+    <p class="hint">Une ligne par rangée, valeurs séparées par des espaces (fractions permises : 1/3).</p>
+    <textarea id="mA" rows="3">2 1
+1 2</textarea>
+    <select id="mOp"><option value="det">Déterminant</option><option value="inv">Inverse</option><option value="eig">Valeurs propres (réelles)</option><option value="rref">Forme échelonnée réduite</option><option value="sys">Système (dernière colonne = second membre)</option><option value="mul">Produit A × B</option></select>
+    <textarea id="mB" rows="2" placeholder="Matrice B (pour le produit)"></textarea>
+    <button id="mGo" class="primary">Calculer</button><div id="mOut"></div></div>
+</section>
+
+<section id="stats" hidden>
+  <div class="card"><h2>Statistiques</h2><textarea id="sIn" rows="2">12 15 9 14 15 11</textarea><button id="sGo" class="primary">Calculer</button><div id="sOut"></div></div>
+  <div class="card"><h2>Loi binomiale</h2><form id="fBin"><label>n <input id="bn" value="10" inputmode="numeric"></label><label>p <input id="bp" value="0.5" inputmode="decimal"></label><label>k <input id="bk" value="3" inputmode="numeric"></label><button>Calculer</button></form><div id="bOut"></div></div>
+</section>
+
+<section id="train" hidden>
+  <div class="card"><h2>Exercices</h2>
+    <div class="row"><select id="xType"><option value="derivative">Dérivées</option><option value="roots">Équations du 2ᵈ degré</option><option value="integral">Intégrales</option><option value="affine">Fonctions affines</option><option value="sequence">Suites</option></select>
+    <select id="xLev"><option value="1">Facile</option><option value="2">Moyen</option><option value="3">Difficile</option></select><button id="xNew" class="primary">Nouveau</button></div>
+    <p class="hint">Le niveau s’applique aux dérivées.</p>
+    <div id="xQ"></div><form id="fEx"><input id="xA" placeholder="Votre réponse" autocapitalize="off"><button>Vérifier</button></form>
+    <div class="row"><button id="xHint">Indice</button><button id="xSol">Solution</button></div><div id="xOut"></div><p id="xScore"></p></div>
+</section>
+
+<section id="tools" hidden><div class="card"><h2>Outils</h2><select id="tSel" aria-label="Outil"></select><form id="tForm"></form><div id="tOut"></div></div></section>
+
+<section id="courses" hidden><div class="card"><h2>Cours</h2><progress id="cProg"></progress><p id="cProgT" class="hint"></p><div id="cList"></div></div><div id="cView"></div></section>
+
+<section id="exam" hidden><div class="card"><h2>Examen blanc</h2><p class="hint">10 questions, notées sur 20.</p>
+  <div class="row noprint"><select id="eTime" aria-label="Durée"><option value="0">Sans limite</option><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select><button id="eStart" class="primary">Commencer</button><button id="ePrint">PDF / Imprimer</button></div>
+  <p id="eClock"></p><form id="eForm"></form><h3 id="eNote"></h3><ul id="eHist"></ul></div></section>
+
+<section id="ai" hidden><div class="card"><h2>MMDJ AI</h2><p class="hint">Fonctionne hors connexion. Exemple : « dérivée de x^2*sin(x) ».</p><div id="chat"></div><form id="fAsk"><input id="ask" aria-label="Question" placeholder="Votre question"><button class="primary">Envoyer</button></form></div>
+  <details><summary>IA externe (facultatif)</summary><p class="hint">Avec votre clé API Groq, vos questions envoyées à l’IA externe quittent cet appareil. La clé reste enregistrée dans ce navigateur : ne le faites pas sur un téléphone partagé.</p>
+  <input id="aiKey" type="password" placeholder="Clé API" autocomplete="off"><div class="row"><button id="aiLoad">Enregistrer et charger les modèles</button><button id="aiDel">Effacer la clé</button></div><select id="aiModel" aria-label="Modèle"></select></details></section>
+
+<section id="settings" hidden>
+  <div class="card"><h2>Paramètres</h2>
+    <label>Prénom <input id="pName" maxlength="40"></label><label>Niveau <select id="pLevel"><option>Collège</option><option>Lycée</option><option>Licence</option><option>Master</option><option>Doctorat</option></select></label>
+    <label>Thème <select id="pTheme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+    <label>Taille du texte <select id="pSize"><option value="14">Petite</option><option value="16">Normale</option><option value="19">Grande</option></select></label>
+    <label>Chiffres significatifs <select id="pPrec"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label>
+    <div class="row"><button id="pExp">Exporter mes données</button><label class="btn">Importer<input type="file" id="pImp" accept=".json" hidden></label><button id="pReset">Réinitialiser</button></div>
+    <h3>Confidentialité</h3><p>Vos données restent sur cet appareil. Seules les questions que vous envoyez à l’IA externe (facultative) sortent du téléphone.</p><h3>Conditions d’utilisation</h3><p>Application gratuite, fournie sans garantie. Elle aide à apprendre et à vérifier ; elle ne remplace pas le jugement d’un enseignant ou d’un ingénieur.</p>
+    <h3>À propos</h3><p>MMDJ FUNCT 2.0. Les résultats marqués « ≈ » ou « numérique » sont des approximations, pas des démonstrations. Vérifiez tout résultat utilisé dans un contexte important.</p>
+  </div>
+</section>
+</main>
+<nav>
+  <button data-go="home">Accueil</button><button data-go="study">Étude</button><button data-go="graph">Graphe</button><button data-go="calc">Calcul</button><button data-go="algebra">Algèbre</button><button data-go="train">Exos</button><button data-go="ai">AI</button>
+</nav>
+<p id="toast" role="status" hidden></p>
+<script src="vendor/katex.min.js"></script>
+<script src="engine.js"></script><script src="algebra.js"></script><script src="calculus.js"></script><script src="functions.js"></script>
+<script src="calculator.js"></script><script src="statistics.js"></script><script src="exercises.js"></script><script src="graph.js"></script>
+<script src="geometry.js"></script><script src="advanced.js"></script><script src="courses.js"></script><script src="ai-assistant.js"></script><script src="tools.js"></script>
+<script src="storage.js"></script><script src="settings.js"></script><script src="app.js"></script><script src="plus.js"></script><script src="plus2.js"></script><script src="plus3.js"></script><script src="learn.js"></script>
+</body>
+</html>
