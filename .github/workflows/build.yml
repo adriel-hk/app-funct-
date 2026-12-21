@@ -27,10 +27,54 @@ jobs:
           rsync -a --exclude '.git' --exclude '.github' --exclude 'tests' --exclude 'node_modules' ./ /tmp/app/www/
           cd /tmp/app
           npm init -y
-          npm install @capacitor/core@7.4.3 @capacitor/android@7.4.3
+          npm install @capacitor/core@7.4.3 @capacitor/android@7.4.3 @capacitor/local-notifications@7.0.1
           npm install -D @capacitor/cli@7.4.3
           npx cap init "MMDJ FUNCT" com.mmdj.funct --web-dir www
           npx cap add android
+
+      - name: Ajouter impression, partage et icône
+        run: |
+          cd /tmp/app/android/app/src/main
+          cat > java/com/mmdj/funct/MainActivity.java <<'JAVA'
+          package com.mmdj.funct;
+          import android.content.*;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.print.*;
+          import android.util.Base64;
+          import android.webkit.*;
+          import androidx.core.content.FileProvider;
+          import com.getcapacitor.BridgeActivity;
+          import java.io.*;
+
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle b) {
+              super.onCreate(b);
+              bridge.getWebView().addJavascriptInterface(this, "AndroidMMDJ");
+              bridge.getWebView().reload();
+            }
+            @JavascriptInterface public void print() {
+              runOnUiThread(() -> ((PrintManager) getSystemService(PRINT_SERVICE)).print("MMDJ FUNCT",
+                bridge.getWebView().createPrintDocumentAdapter("MMDJ FUNCT"), new PrintAttributes.Builder().build()));
+            }
+            @JavascriptInterface public void share(String text) {
+              send(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text));
+            }
+            @JavascriptInterface public void file(String name, String type, String data) {
+              try {
+                File f = new File(getCacheDir(), new File(name).getName());
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(data, Base64.DEFAULT)); }
+                Uri u = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+                Intent i = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(ClipData.newRawUri("", u));
+                send(i);
+              } catch (Exception e) { android.util.Log.e("MMDJ", "export", e); }
+            }
+            private void send(Intent i) { runOnUiThread(() -> startActivity(Intent.createChooser(i, "Partager"))); }
+          }
+          JAVA
+          rm -rf res/mipmap-anydpi-v26
+          for d in res/mipmap-*; do rm -f $d/ic_launcher*; cp /tmp/app/www/icons/icon-512.png $d/ic_launcher.png; cp /tmp/app/www/icons/icon-512.png $d/ic_launcher_round.png; done
 
       - name: Compiler l'APK
         run: |
