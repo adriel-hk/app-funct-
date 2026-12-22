@@ -1,5 +1,7 @@
 /* MMDJ FUNCT 2.4 : équations, application Android, paramètres */
 (() => {
+/* collez ici l'adresse de votre Worker, par exemple 'https://mmdj-ai.xxx.workers.dev' */
+const SERVEUR='';
 const $=id=>document.getElementById(id), say=t=>UI.toast(t);
 /* équation a = b -> étude de a - b */
 const form=$('fStudy'), run=form.onsubmit;
@@ -7,11 +9,24 @@ form.onsubmit=e=>{ const m=$('expr').value.match(/^([^=<>]+)=([^=]+)$/);
   if (m&&!/^\s*(y|[fgh]\s*\(\s*x\s*\))\s*$/.test(m[1])) { $('expr').value=m[2].trim()==='0'?m[1].trim():m[1].trim()+' - ('+m[2].trim()+')'; say('Équation : ses solutions sont les zéros de f.'); }
   return run.call(form,e); };
 
+/* « A x B » saisi dans la première case -> produit */
+const go=$('mGo').onclick;
+$('mGo').onclick=e=>{ const rows=$('mA').value.trim().split('\n');
+  if (rows.some(r=>/[x×*]/.test(r))) { const p=rows.map(r=>r.trim().split(/\s*[x×*]\s*|\t|\s{2,}/));
+    if (p.every(c=>c.length===2&&c[0]&&c[1])) { $('mA').value=p.map(c=>c[0]).join('\n'); $('mB').value=p.map(c=>c[1]).join('\n'); $('mOp').value=[...$('mOp').options].find(o=>o.value.startsWith('mu')).value; } }
+  return go.call($('mGo'),e); };
+document.head.insertAdjacentHTML('beforeend','<style>#aiModel:empty{display:none}</style>');
+
+/* IA via le serveur : aucune clé dans l'application */
+if (SERVEUR) { M.ai.ask=async(key,model,niveau,question)=>{ const r=await fetch(SERVEUR,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({niveau,question})});
+    const d=await r.json().catch(()=>({})); if (!r.ok||!d.texte) throw new Error(d.erreur||'Serveur injoignable.'); return d.texte; };
+  localStorage.setItem('mmdj-funct-ai',JSON.stringify({key:'serveur',model:'serveur'})); $('aiKey').closest('details').hidden=true; }
+
 /* paramètres classés */
 const head=(id,t)=>$(id).closest('label').insertAdjacentHTML('beforebegin','<h3>'+t+'</h3>');
 head('pName','Profil'); head('pTheme','Apparence'); head('pPrec','Calcul'); head('pRem','Rappel de révision');
 $('pRem').closest('label').firstChild.nodeValue='Heure du rappel quotidien ';
-$('settings').querySelector('.card').insertAdjacentHTML('beforeend','<div class="row"><button id="pTest">Tester la notification</button><button id="pHist">Effacer l’historique</button><button id="pNoColor">Couleur d’origine</button></div><p class="hint">MMDJ FUNCT 2.4</p>');
+$('settings').querySelector('.card').insertAdjacentHTML('beforeend','<div class="row"><button id="pTest">Tester la notification</button><button id="pHist">Effacer l’historique</button><button id="pNoColor">Couleur d’origine</button></div><p class="hint">MMDJ FUNCT 2.6</p>');
 $('pHist').onclick=()=>{ Store.d.hist=[]; Store.save(); say('Historique effacé.'); };
 $('pNoColor').onclick=()=>{ delete Store.d.set.color; Store.save(); Settings.apply(); };
 
