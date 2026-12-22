@@ -76,6 +76,29 @@ jobs:
           rm -rf res/mipmap-anydpi-v26
           for d in res/mipmap-*; do rm -f $d/ic_launcher*; cp /tmp/app/www/icons/icon-512.png $d/ic_launcher.png; cp /tmp/app/www/icons/icon-512.png $d/ic_launcher_round.png; done
 
+      - name: Écran de démarrage avec le logo
+        run: |
+          cd /tmp/app/android/app/src/main/res
+          rm -f drawable*/splash.png
+          mkdir -p drawable drawable-nodpi values
+          cp /tmp/app/www/icons/icon-512.png drawable-nodpi/logo.png
+          echo '<resources><color name="splash_bg">#101B35</color></resources>' > values/splash_color.xml
+          echo '<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/splash_bg"/><item android:width="160dp" android:height="160dp" android:gravity="center"><bitmap android:src="@drawable/logo"/></item></layer-list>' > drawable/splash.xml
+          echo '<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/logo" android:inset="27%"/>' > drawable/splash_icon.xml
+          python3 - <<'PY'
+          import re
+          s = open('values/styles.xml').read()
+          style = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="windowSplashScreenBackground">@color/splash_bg</item>
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+                  <item name="android:windowBackground">@drawable/splash</item>
+              </style>"""
+          s, n = re.subn(r'<style name="AppTheme.NoActionBarLaunch".*?</style>', style, s, flags=re.S)
+          assert n == 1, "style de démarrage introuvable"
+          open('values/styles.xml', 'w').write(s)
+          PY
+
       - name: Compiler l'APK
         run: |
           cd /tmp/app/android
