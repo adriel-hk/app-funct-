@@ -26,7 +26,7 @@ if (SERVEUR) { M.ai.ask=async(key,model,niveau,question)=>{ const r=await fetch(
 const head=(id,t)=>$(id).closest('label').insertAdjacentHTML('beforebegin','<h3>'+t+'</h3>');
 head('pName','Profil'); head('pTheme','Apparence'); head('pPrec','Calcul'); head('pRem','Rappel de révision');
 $('pRem').closest('label').firstChild.nodeValue='Heure du rappel quotidien ';
-$('settings').querySelector('.card').insertAdjacentHTML('beforeend','<div class="row"><button id="pTest">Tester la notification</button><button id="pHist">Effacer l’historique</button><button id="pNoColor">Couleur d’origine</button></div><p class="hint">MMDJ FUNCT 2.6</p>');
+$('settings').querySelector('.card').insertAdjacentHTML('beforeend','<div class="row"><button id="pTest">Tester la notification</button><button id="pHist">Effacer l’historique</button><button id="pNoColor">Couleur d’origine</button></div><p class="hint">MMDJ FUNCT 3.1</p>');
 $('pHist').onclick=()=>{ Store.d.hist=[]; Store.save(); say('Historique effacé.'); };
 $('pNoColor').onclick=()=>{ delete Store.d.set.color; Store.save(); Settings.apply(); };
 

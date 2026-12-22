@@ -176,3 +176,12 @@ act('z_go','z_o',()=>{ const z=$('z_q').value.split(';').filter(s=>s.trim()).map
   $('z_s').innerHTML='<path d="M-105 0H105M0 -105V105" opacity=".4"/>'+z.map((c,i)=>'<line x1="0" y1="0" x2="'+c.re*k+'" y2="'+-c.im*k+'"/><circle cx="'+c.re*k+'" cy="'+-c.im*k+'" r="3"/><text x="'+(c.re*k+4)+'" y="'+(-c.im*k-4)+'" font-size="9" stroke="none">z'+(i+1)+'</text>').join('');
   $('z_o').textContent=z.map((c,i)=>'z'+(i+1)+' : module '+f2(Math.hypot(c.re,c.im))+', argument '+f2(Math.atan2(c.im,c.re)*180/Math.PI)+'°').join(' | '); });
 })(globalThis);
+
+/* 3.1 : nouveautés visibles en haut de l'accueil */
+(() => {
+if (typeof document==='undefined') return;
+const tools=document.querySelector('#home .tiles'); if (!tools) return;
+tools.insertAdjacentHTML('beforebegin','<div class="card" id="news" style="border:2px solid var(--blue)"><h3>Nouveautés · version 3.1</h3><div class="row"><button data-n="cv_c">Convertisseur</button><button data-n="i_q">Inéquations</button><button data-n="h_d">Histogramme</button><button data-n="z_q">Plan complexe</button><button data-n="s3f">Surface 3D</button><button data-n="geo">Géométrie</button></div></div>');
+const news=document.getElementById('news'), dash=document.getElementById('dash'); if (dash) news.after(dash);
+news.onclick=e=>{ const id=e.target.dataset.n; if (!id) return; document.querySelector('[data-go="tools"]').click(); setTimeout(()=>document.getElementById(id).closest('.card').scrollIntoView(),100); };
+})();
